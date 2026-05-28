@@ -1,0 +1,608 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>WFWorkflowActions</key>
+	<array>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.comment</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>WFCommentActionText</key>
+				<string>Rename Screenshots — auto-names a new screenshot from its visible contents.
+Triggered by a macOS Folder automation, a launchd watcher, or run manually via `shortcuts run "Rename Screenshots" --input-path FILE`. For each input image, asks Apple Intelligence for a short snake_case filename describing what's on screen, sanitizes the result, then renames the file in place. Files whose names don't begin with "Screenshot" are ignored, directories are skipped, and existing files are never overwritten (a Finder-style " 2", " 3" suffix is appended on collision).</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.comment</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>WFCommentActionText</key>
+				<string>Generated for the auto-rename-screenshots project. Review the actions before running. The AI model defaults to Apple Intelligence (private). To use ChatGPT instead, change the model in the Use Model action (requires the ChatGPT extension enabled in System Settings; 18+).</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.setvariable</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>7D3F7A3B-750E-4613-82DE-3A431148037B</string>
+				<key>WFVariableName</key>
+				<string>Input File</string>
+				<key>WFInput</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>Type</key>
+						<string>ExtensionInput</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenAttachment</string>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.properties.files</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>09838B08-FF87-44DE-A393-1ACC6DCE8441</string>
+				<key>WFContentItemPropertyName</key>
+				<string>Name</string>
+				<key>WFInput</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>Type</key>
+						<string>Variable</string>
+						<key>VariableName</key>
+						<string>Input File</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenAttachment</string>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.properties.files</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>405A4CB5-E8C2-44A8-80B9-EB24C64A9134</string>
+				<key>WFContentItemPropertyName</key>
+				<string>File Extension</string>
+				<key>WFInput</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>Type</key>
+						<string>Variable</string>
+						<key>VariableName</key>
+						<string>Input File</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenAttachment</string>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.comment</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>WFCommentActionText</key>
+				<string>Outer branch: only proceed for items whose name looks like a macOS screenshot.
+- Input uses the file Name from Get Details of Files above
+- Condition matches names that begin with "Screenshot"
+- Anything else falls through and the shortcut exits cleanly</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.conditional</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>GroupingIdentifier</key>
+				<string>977DD11C-C48A-4285-8FBE-0F70DFD36920</string>
+				<key>UUID</key>
+				<string>977DD11C-C48A-4285-8FBE-0F70DFD36920</string>
+				<key>WFControlFlowMode</key>
+				<integer>0</integer>
+				<key>WFCondition</key>
+				<integer>8</integer>
+				<key>WFConditionalActionString</key>
+				<string>Screenshot</string>
+				<key>WFInput</key>
+				<dict>
+					<key>Type</key>
+					<string>Variable</string>
+					<key>Variable</key>
+					<dict>
+						<key>Value</key>
+						<dict>
+							<key>OutputName</key>
+							<string>Name</string>
+							<key>OutputUUID</key>
+							<string>09838B08-FF87-44DE-A393-1ACC6DCE8441</string>
+							<key>Type</key>
+							<string>ActionOutput</string>
+						</dict>
+						<key>WFSerializationType</key>
+						<string>WFTextTokenAttachment</string>
+					</dict>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.comment</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>WFCommentActionText</key>
+				<string>Inner branch: skip directories. Folder automations on the Desktop will fire for any item, including subdirectories named "Screenshots" or similar. A directory's File Extension is always empty; a regular file's File Extension is non-empty (png, jpg, heic, etc.). So a Has Any Value check on File Extension is a reliable directory filter that does not require UTType lookups.
+- Input uses the File Extension from Get Details of Files above
+- Condition is "has any value", which is empty for folders and non-empty for files</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.conditional</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>GroupingIdentifier</key>
+				<string>B51B8821-AC13-45F2-8FD1-6B5123C2D3D0</string>
+				<key>UUID</key>
+				<string>B51B8821-AC13-45F2-8FD1-6B5123C2D3D0</string>
+				<key>WFControlFlowMode</key>
+				<integer>0</integer>
+				<key>WFCondition</key>
+				<integer>100</integer>
+				<key>WFInput</key>
+				<dict>
+					<key>Type</key>
+					<string>Variable</string>
+					<key>Variable</key>
+					<dict>
+						<key>Value</key>
+						<dict>
+							<key>OutputName</key>
+							<string>File Extension</string>
+							<key>OutputUUID</key>
+							<string>405A4CB5-E8C2-44A8-80B9-EB24C64A9134</string>
+							<key>Type</key>
+							<string>ActionOutput</string>
+						</dict>
+						<key>WFSerializationType</key>
+						<string>WFTextTokenAttachment</string>
+					</dict>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.comment</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>WFCommentActionText</key>
+				<string>Extract the file path string the shell script needs.
+- File Path is the POSIX path to the original file; we pass this string into the script's stdin so the script does NOT receive the binary file contents (which is what triggered the previous SIGPIPE 141)</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.properties.files</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>9183FAC4-660F-455F-889F-894EE1FA44EF</string>
+				<key>WFContentItemPropertyName</key>
+				<string>File Path</string>
+				<key>WFInput</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>Type</key>
+						<string>Variable</string>
+						<key>VariableName</key>
+						<string>Input File</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenAttachment</string>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.setvariable</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>5AE9E789-CF2A-40FB-9386-09D6F6F1CB92</string>
+				<key>WFVariableName</key>
+				<string>Source Path</string>
+				<key>WFInput</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>OutputName</key>
+						<string>File Path</string>
+						<key>OutputUUID</key>
+						<string>9183FAC4-660F-455F-889F-894EE1FA44EF</string>
+						<key>Type</key>
+						<string>ActionOutput</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenAttachment</string>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.askllm</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>8E581EA3-0049-4B77-BBA5-8B8C3EFEB9AC</string>
+				<key>WFLLMModel</key>
+				<string>Apple Intelligence</string>
+				<key>WFGenerativeResultType</key>
+				<string>Text</string>
+				<key>WFLLMPrompt</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>attachmentsByRange</key>
+						<dict>
+							<key>{1235, 1}</key>
+							<dict>
+								<key>OutputName</key>
+								<string>Input File</string>
+								<key>Type</key>
+								<string>Variable</string>
+								<key>VariableName</key>
+								<string>Input File</string>
+							</dict>
+						</dict>
+						<key>string</key>
+						<string>Name this screenshot. Output exactly one filename and nothing else.
+
+Format: snake_case — lowercase words joined by underscores. 2 to 4 words. No file extension, no spaces, no quotes, no punctuation.
+
+How to choose the name:
+1. Identify the app, website, or service shown. Read the title bar, URL, logos, and UI chrome to find it. Lead the filename with that name (e.g. coinbase, amazon, github, gmail, imessage, figma, notion, youtube).
+2. Add the single most specific thing on screen — the content, the action, or the screen type. Read the actual visible text (headings, page titles, labels) to ground it. Be concrete, never generic.
+3. Never use filler words: screenshot, image, screen, app, page, view, window, ui, interface, layout.
+
+Good names: coinbase_portfolio, amazon_checkout_cart, github_pull_request_diff, imessage_mom_conversation, gmail_inbox_promotions, youtube_video_settings
+Weak names to avoid: online_store_cart (which store?), crypto_market_overview (which app?), account_registration_form (whose?), blue_app_interface (filler).
+
+If no app or site is identifiable, name it by its most distinctive visible content instead (e.g. delta_flight_confirmation, pasta_recipe_card).
+
+Output ONLY the filename.
+
+Screenshot: ￼</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.comment</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>WFCommentActionText</key>
+				<string>Sanitize the model's filename suggestion.
+- First Replace Text removes any quote characters or whitespace the model may have wrapped around the name
+- Second Replace Text strips a stray ".png" or ".jpg" extension if the model included one
+- Change Case forces lowercase so the final filename is normalized</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.text.replace</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>F4A92595-E200-4E60-8E40-C652393F6455</string>
+				<key>WFReplaceTextRegularExpression</key>
+				<true/>
+				<key>WFReplaceTextFind</key>
+				<string>["'`\s]</string>
+				<key>WFInput</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>attachmentsByRange</key>
+						<dict>
+							<key>{0, 1}</key>
+							<dict>
+								<key>OutputName</key>
+								<string>Response</string>
+								<key>OutputUUID</key>
+								<string>8E581EA3-0049-4B77-BBA5-8B8C3EFEB9AC</string>
+								<key>Type</key>
+								<string>ActionOutput</string>
+							</dict>
+						</dict>
+						<key>string</key>
+						<string>￼</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.text.replace</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>2B80ABB6-9FCC-4229-A846-B1BBEA761D98</string>
+				<key>WFReplaceTextRegularExpression</key>
+				<true/>
+				<key>WFReplaceTextCaseSensitive</key>
+				<false/>
+				<key>WFReplaceTextFind</key>
+				<string>\.(png|jpg|jpeg|heic|heif|gif|tiff|webp)$</string>
+				<key>WFInput</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>attachmentsByRange</key>
+						<dict>
+							<key>{0, 1}</key>
+							<dict>
+								<key>OutputName</key>
+								<string>Updated Text</string>
+								<key>OutputUUID</key>
+								<string>F4A92595-E200-4E60-8E40-C652393F6455</string>
+								<key>Type</key>
+								<string>ActionOutput</string>
+							</dict>
+						</dict>
+						<key>string</key>
+						<string>￼</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.text.changecase</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>7514B95C-57EE-477E-9990-4F5A102E1ECC</string>
+				<key>WFCaseType</key>
+				<string>lowercase</string>
+				<key>text</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>attachmentsByRange</key>
+						<dict>
+							<key>{0, 1}</key>
+							<dict>
+								<key>OutputName</key>
+								<string>Updated Text</string>
+								<key>OutputUUID</key>
+								<string>2B80ABB6-9FCC-4229-A846-B1BBEA761D98</string>
+								<key>Type</key>
+								<string>ActionOutput</string>
+							</dict>
+						</dict>
+						<key>string</key>
+						<string>￼</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.comment</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>WFCommentActionText</key>
+				<string>Rename the original file in place with Finder-style collision handling.
+- Input passes the Source Path string (POSIX path) via stdin; the script reads it with read -r, NOT cat | head, so set -euo pipefail does not trigger SIGPIPE 141
+- The script reads the desired base name and the original extension from the inline template placeholders inside the script
+- Defense in depth: the script bails on non-regular-file inputs ([[ -d ]] or ! [[ -f ]]) before touching anything, so a directory that somehow slipped past the Shortcuts-level filter still cannot be renamed
+- If the target file name already exists in the same directory, the script appends " 2", " 3", etc. until it finds a free slot, then renames the file</string>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.runshellscript</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>UUID</key>
+				<string>18588F6F-80E5-4849-BD17-E59ECA29AC80</string>
+				<key>Shell</key>
+				<string>/bin/zsh</string>
+				<key>InputMode</key>
+				<string>to stdin</string>
+				<key>Input</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>Type</key>
+						<string>Variable</string>
+						<key>VariableName</key>
+						<string>Source Path</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenAttachment</string>
+				</dict>
+				<key>Script</key>
+				<dict>
+					<key>Value</key>
+					<dict>
+						<key>attachmentsByRange</key>
+						<dict>
+							<key>{36, 1}</key>
+							<dict>
+								<key>OutputName</key>
+								<string>Updated Text</string>
+								<key>OutputUUID</key>
+								<string>7514B95C-57EE-477E-9990-4F5A102E1ECC</string>
+								<key>Type</key>
+								<string>ActionOutput</string>
+							</dict>
+							<key>{44, 1}</key>
+							<dict>
+								<key>OutputName</key>
+								<string>File Extension</string>
+								<key>OutputUUID</key>
+								<string>405A4CB5-E8C2-44A8-80B9-EB24C64A9134</string>
+								<key>Type</key>
+								<string>ActionOutput</string>
+							</dict>
+						</dict>
+						<key>string</key>
+						<string>#!/bin/zsh
+set -euo pipefail
+
+base="￼"
+ext="￼"
+
+# Read the source POSIX path from stdin. Using `read -r` (not `cat | head`)
+# avoids the SIGPIPE 141 that killed the previous build under `set -e -o
+# pipefail`. Shortcuts passes the Source Path string we computed earlier.
+IFS= read -r src || true
+
+# Defense-in-depth directory filter. The Shortcuts-level "File Extension Has
+# Any Value" If should already prevent directories from getting here, but if
+# anything slips through (symlink to a folder, package, etc.) we bail cleanly
+# without renaming. Exit 0 so Folder automations do not surface a red error.
+if [[ -d "$src" || ! -f "$src" ]]; then
+  echo "skipping non-file: $src" 1&gt;&amp;2
+  exit 0
+fi
+
+# Sanity-check we received a real path.
+if [[ -z "${src:-}" || ! -e "$src" ]]; then
+  echo "rename-desktop-screenshots: missing or invalid source path: ${src:-&lt;empty&gt;}" 1&gt;&amp;2
+  exit 1
+fi
+
+# Resolve the directory the file lives in (typically ~/Desktop in the
+# automation case, but we never hard-code that).
+dir="$(dirname -- "$src")"
+
+# Normalize the model-provided base name to safe filename characters.
+# Allow lowercase letters, digits, and underscores only; collapse any
+# other character to "_".
+clean_base="$(printf '%s' "$base" | LC_ALL=C tr -c 'a-z0-9_' '_' | sed -E 's/_+/_/g; s/^_+//; s/_+$//')"
+
+# If the AI returned nothing usable, fall back to a stable default so we
+# never produce a hidden or empty filename.
+if [[ -z "$clean_base" ]]; then
+  clean_base="screenshot_renamed"
+fi
+
+# Normalize the extension (strip any leading dot, lowercase).
+clean_ext="$(printf '%s' "$ext" | LC_ALL=C tr 'A-Z' 'a-z' | sed -E 's/^\.+//')"
+if [[ -z "$clean_ext" ]]; then
+  clean_ext="png"
+fi
+
+candidate="$dir/$clean_base.$clean_ext"
+i=2
+while [[ -e "$candidate" &amp;&amp; "$candidate" != "$src" ]]; do
+  candidate="$dir/$clean_base $i.$clean_ext"
+  i=$((i + 1))
+  if (( i &gt; 999 )); then
+    echo "rename-desktop-screenshots: gave up after 999 collisions" 1&gt;&amp;2
+    exit 1
+  fi
+done
+
+# Nothing to do if the file is already correctly named.
+if [[ "$candidate" == "$src" ]]; then
+  printf '%s\n' "$src"
+  exit 0
+fi
+
+mv -- "$src" "$candidate"
+printf '%s\n' "$candidate"
+</string>
+					</dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenString</string>
+				</dict>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.conditional</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>GroupingIdentifier</key>
+				<string>B51B8821-AC13-45F2-8FD1-6B5123C2D3D0</string>
+				<key>UUID</key>
+				<string>3C20AC5A-45E6-4325-ACC7-17D54EE80C5F</string>
+				<key>WFControlFlowMode</key>
+				<integer>2</integer>
+			</dict>
+		</dict>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.conditional</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>GroupingIdentifier</key>
+				<string>977DD11C-C48A-4285-8FBE-0F70DFD36920</string>
+				<key>UUID</key>
+				<string>A0913679-42C5-4EB6-9C98-C6363F591B72</string>
+				<key>WFControlFlowMode</key>
+				<integer>2</integer>
+			</dict>
+		</dict>
+	</array>
+	<key>WFWorkflowClientVersion</key>
+	<string>2700.0.4</string>
+	<key>WFWorkflowHasOutputFallback</key>
+	<false/>
+	<key>WFWorkflowHasShortcutInputVariables</key>
+	<true/>
+	<key>WFWorkflowIcon</key>
+	<dict>
+		<key>WFWorkflowIconGlyphNumber</key>
+		<integer>62213</integer>
+		<key>WFWorkflowIconStartColor</key>
+		<integer>431817727</integer>
+	</dict>
+	<key>WFWorkflowImportQuestions</key>
+	<array/>
+	<key>WFWorkflowInputContentItemClasses</key>
+	<array>
+		<string>WFImageContentItem</string>
+		<string>WFGenericFileContentItem</string>
+	</array>
+	<key>WFWorkflowMinimumClientVersion</key>
+	<integer>900</integer>
+	<key>WFWorkflowMinimumClientVersionString</key>
+	<string>900</string>
+	<key>WFWorkflowName</key>
+	<string>Rename Screenshots</string>
+	<key>WFWorkflowOutputContentItemClasses</key>
+	<array/>
+	<key>WFWorkflowTypes</key>
+	<array>
+		<string>NCWidget</string>
+		<string>WatchKit</string>
+	</array>
+</dict>
+</plist>
