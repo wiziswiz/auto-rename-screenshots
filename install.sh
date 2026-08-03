@@ -164,8 +164,14 @@ step "Importing the \"$SHORTCUT_NAME\" shortcut…"
 if shortcuts list 2>/dev/null | grep -qx "$SHORTCUT_NAME"; then
   warn "A shortcut named \"$SHORTCUT_NAME\" already exists. Delete it first if you want the updated version, then re-run. Continuing with the existing one."
 else
-  TMP_SIGNED="$(mktemp -d)/$SHORTCUT_NAME.shortcut"
-  if shortcuts sign --mode anyone --input "$XML_SRC" --output "$TMP_SIGNED" 2>/dev/null; then
+  TMP_DIR="$(mktemp -d)"
+  # `shortcuts sign` picks its parser by file extension and rejects a plain
+  # .xml source with a generic "incorrect format" error, even though it's a
+  # valid plist — feed it a .wflow-suffixed copy instead.
+  TMP_WFLOW="$TMP_DIR/$SHORTCUT_NAME.wflow"
+  TMP_SIGNED="$TMP_DIR/$SHORTCUT_NAME.shortcut"
+  cp "$XML_SRC" "$TMP_WFLOW"
+  if shortcuts sign --mode anyone --input "$TMP_WFLOW" --output "$TMP_SIGNED" 2>/dev/null; then
     open "$TMP_SIGNED"
     ok "Opened the shortcut in Shortcuts.app — click ${B}Add Shortcut${X} to finish importing."
     say "Waiting for you to add it…"
